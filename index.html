@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cálculo Diferencial · La Derivada, Aplicaciones y Optimización</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Literata:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+
+<style>
+:root{
+  --bg-0:#152420;
+  --bg-1:#1c342c;
+  --bg-2:#213d34;
+  --chalk:#f2ede1;
+  --chalk-dim:#c9cdc4;
+  --yellow:#e8c15c;
+  --blue:#8fb8c9;
+  --coral:#d98a6b;
+  --rule:rgba(242,237,225,0.14);
+  --rule-strong:rgba(242,237,225,0.28);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(255,255,255,0.035), transparent 40%),
+    radial-gradient(ellipse at 85% 30%, rgba(255,255,255,0.03), transparent 45%),
+    radial-gradient(ellipse at 40% 90%, rgba(255,255,255,0.025), transparent 50%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, var(--bg-0));
+  color:var(--chalk);
+  font-family:'Literata', serif;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* subtle chalk dust texture */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0.5;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.15) 0, transparent 60%),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.12) 0, transparent 60%),
+    radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,0.1) 0, transparent 60%),
+    radial-gradient(1px 1px at 85% 70%, rgba(255,255,255,0.12) 0, transparent 60%),
+    radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,0.1) 0, transparent 60%),
+    radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,0.1) 0, transparent 60%);
+  background-size:600px 600px;
+  z-index:0;
+}
+
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:820px;
+  margin:0 auto;
+  padding:0 28px 120px;
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  padding:90px 0 50px;
+  border-bottom:1px solid var(--rule);
+  margin-bottom:56px;
+}
+.hero .eyebrow{
+  font-family:'JetBrains Mono', monospace;
+  font-size:12.5px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--blue);
+  margin:0 0 18px;
+}
+.hero h1{
+  font-family:'Kalam', cursive;
+  font-weight:700;
+  font-size:clamp(34px, 6vw, 54px);
+  line-height:1.15;
+  margin:0 0 20px;
+  color:var(--chalk);
+  text-shadow:0 0 22px rgba(242,237,225,0.10);
+}
+.hero h1 .accent{color:var(--yellow);}
+.hero p.lede{
+  font-size:18px;
+  color:var(--chalk-dim);
+  max-width:56ch;
+  margin:0 0 26px;
+}
+.hero .meta{
+  display:flex;
+  gap:22px;
+  flex-wrap:wrap;
+  font-family:'JetBrains Mono', monospace;
+  font-size:12.5px;
+  color:var(--chalk-dim);
+}
+.hero .meta span{white-space:nowrap;}
+
+/* ---------- TOC ---------- */
+.toc{
+  margin:0 0 64px;
+  padding:22px 26px;
+  border:1px solid var(--rule);
+  border-radius:2px;
+  background:rgba(255,255,255,0.015);
+}
+.toc-title{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11.5px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--blue);
+  margin:0 0 14px;
+}
+.toc ol{
+  list-style:none;
+  margin:0;
+  padding:0;
+  columns:2;
+  column-gap:32px;
+}
+.toc li{margin-bottom:9px; break-inside:avoid;}
+.toc a{
+  color:var(--chalk-dim);
+  text-decoration:none;
+  font-size:14.5px;
+  border-bottom:1px dotted transparent;
+  transition:color .15s, border-color .15s;
+}
+.toc a:hover{color:var(--yellow); border-color:var(--yellow);}
+.toc .sub{padding-left:18px; font-size:13.5px;}
+
+/* ---------- Sections ---------- */
+section{
+  margin-bottom:78px;
+  scroll-margin-top:24px;
+}
+.sec-head{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  margin-bottom:22px;
+  border-bottom:1px solid var(--rule-strong);
+  padding-bottom:14px;
+}
+.sec-num{
+  font-family:'JetBrains Mono', monospace;
+  font-size:15px;
+  color:var(--yellow);
+  min-width:28px;
+}
+.sec-head h2{
+  font-family:'Kalam', cursive;
+  font-weight:700;
+  font-size:clamp(22px,3.4vw,29px);
+  margin:0;
+  color:var(--chalk);
+}
+h3{
+  font-family:'Kalam', cursive;
+  font-weight:700;
+  font-size:20px;
+  color:var(--blue);
+  margin:36px 0 14px;
+}
+p{color:var(--chalk-dim); font-size:16.5px;}
+p.lead{color:var(--chalk); font-size:17px;}
+strong{color:var(--chalk); font-weight:600;}
+
+/* ---------- Equation blocks ---------- */
+.eq-block{
+  margin:22px 0;
+  padding:18px 22px;
+  background:rgba(0,0,0,0.16);
+  border-left:3px solid var(--yellow);
+  border-radius:0 3px 3px 0;
+  overflow-x:auto;
+}
+.eq-block.blue{border-left-color:var(--blue);}
+.eq-block.coral{border-left-color:var(--coral);}
+.eq-tag{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color:var(--chalk-dim);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  opacity:0.75;
+}
+
+/* ---------- Callouts ---------- */
+.callout{
+  display:flex;
+  gap:16px;
+  margin:26px 0;
+  padding:16px 20px;
+  border:1px dashed var(--rule-strong);
+  border-radius:4px;
+  background:rgba(255,255,255,0.02);
+  align-items:flex-start;
+}
+.callout .mark{
+  font-family:'Kalam', cursive;
+  font-size:22px;
+  color:var(--yellow);
+  line-height:1;
+}
+.callout p{margin:0; font-size:15.5px;}
+
+/* ---------- Case grid (crecimiento, criterio 2da derivada) ---------- */
+.case-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin:22px 0;
+}
+@media (max-width:640px){.case-grid{grid-template-columns:1fr;}}
+.case{
+  padding:18px 20px;
+  border:1px solid var(--rule);
+  border-radius:4px;
+  background:rgba(255,255,255,0.02);
+}
+.case.up{border-top:3px solid var(--yellow);}
+.case.down{border-top:3px solid var(--coral);}
+.case h4{
+  margin:0 0 10px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:13px;
+  letter-spacing:.04em;
+  color:var(--chalk);
+}
+.case p{font-size:14.5px; margin:6px 0 0;}
+
+/* ---------- Interactive panels ---------- */
+.panel{
+  margin:30px 0;
+  border:1px solid var(--rule-strong);
+  border-radius:6px;
+  background:rgba(0,0,0,0.18);
+  overflow:hidden;
+}
+.panel-head{
+  padding:16px 22px;
+  border-bottom:1px solid var(--rule);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.panel-head h4{
+  margin:0;
+  font-family:'Kalam', cursive;
+  font-size:18px;
+  color:var(--yellow);
+}
+.panel-head .hint{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11.5px;
+  color:var(--chalk-dim);
+}
+.panel-body{padding:18px 22px 22px;}
+.plot{width:100%; height:360px;}
+.controls{
+  display:flex;
+  gap:26px;
+  flex-wrap:wrap;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid var(--rule);
+}
+.control{
+  flex:1;
+  min-width:180px;
+}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  font-family:'JetBrains Mono', monospace;
+  font-size:12.5px;
+  color:var(--chalk-dim);
+  margin-bottom:8px;
+}
+.control label .val{color:var(--yellow);}
+input[type=range]{
+  width:100%;
+  -webkit-appearance:none;
+  height:3px;
+  background:var(--rule-strong);
+  border-radius:2px;
+  outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:15px;height:15px;border-radius:50%;
+  background:var(--yellow);
+  cursor:pointer;
+  box-shadow:0 0 10px rgba(232,193,92,0.5);
+}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;
+  background:var(--yellow); border:none;
+  cursor:pointer;
+}
+.readout{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(140px,1fr));
+  gap:10px;
+  margin-top:16px;
+}
+.readout .cell{
+  padding:10px 14px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--rule);
+  border-radius:4px;
+}
+.readout .cell .k{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color:var(--chalk-dim);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.readout .cell .v{
+  font-family:'JetBrains Mono', monospace;
+  font-size:16px;
+  color:var(--chalk);
+  margin-top:3px;
+}
+.readout .cell.hi .v{color:var(--yellow);}
+
+/* ---------- Optimization worked steps ---------- */
+.steps{margin:22px 0; padding-left:0; list-style:none;}
+.steps li{
+  position:relative;
+  padding:6px 0 6px 34px;
+  margin-bottom:6px;
+  color:var(--chalk-dim);
+  font-size:16px;
+}
+.steps li::before{
+  content:attr(data-n);
+  position:absolute;
+  left:0; top:6px;
+  width:22px;height:22px;
+  border:1px solid var(--rule-strong);
+  border-radius:50%;
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+}
+
+.result-tag{
+  display:inline-block;
+  font-family:'JetBrains Mono', monospace;
+  font-size:12.5px;
+  padding:3px 10px;
+  border-radius:999px;
+  margin-left:8px;
+}
+.result-tag.min{background:rgba(143,184,201,0.15); color:var(--blue); border:1px solid rgba(143,184,201,0.35);}
+.result-tag.max{background:rgba(217,138,107,0.15); color:var(--coral); border:1px solid rgba(217,138,107,0.35);}
+
+footer{
+  text-align:center;
+  padding-top:40px;
+  border-top:1px solid var(--rule);
+  color:var(--chalk-dim);
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px;
+}
+
+::selection{background:var(--yellow); color:var(--bg-0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <p class="eyebrow">Cursillo IV · Cálculo Diferencial</p>
+    <h1>La Derivada, sus <span class="accent">Aplicaciones</span> y la Optimización</h1>
+    <p class="lede">Notas de clase fieles a la pizarra: de la pendiente de la recta secante al criterio de la segunda derivada, cerrando con un ejercicio de optimización resuelto paso a paso.</p>
+    <div class="meta">
+      <span>SEDPEM · Karim</span>
+      <span>9 de julio de 2026</span>
+      <span>4 secciones</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <p class="toc-title">Índice</p>
+    <ol>
+      <li><a href="#motivacion">1. Motivación al cálculo de la pendiente tangente</a></li>
+      <li><a href="#deduccion">2. Deducción de la definición de derivada</a></li>
+      <li class="sub"><a href="#form-a">2.1 Formulación en un número fijo a</a></li>
+      <li class="sub"><a href="#form-h">2.2 Formulación general con incremento h</a></li>
+      <li><a href="#aplicaciones">3. Aplicaciones de la derivada</a></li>
+      <li class="sub"><a href="#crecimiento">3.1 Crecimiento y decrecimiento</a></li>
+      <li class="sub"><a href="#criticos">3.2 Números críticos y extremos</a></li>
+      <li class="sub"><a href="#segunda">3.3 Criterio de la segunda derivada</a></li>
+      <li class="sub"><a href="#inflexion">3.4 Puntos de inflexión o silla</a></li>
+      <li><a href="#ejercicio">4. Ejercicio de optimización de la pizarra</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1. MOTIVACIÓN -->
+  <section id="motivacion">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Motivación al cálculo de la pendiente de una recta tangente</h2></div>
+    <p class="lead">Históricamente, uno de los problemas fundamentales que dio origen al cálculo diferencial fue la necesidad geométrica de determinar la pendiente de la recta tangente a una curva en un punto dado.</p>
+    <p>Mientras que la pendiente de una recta secante que pasa por dos puntos bien definidos se calcula fácilmente mediante el álgebra elemental, la recta tangente solo toca a la curva en un único punto localmente, lo que impide el uso directo de la fórmula tradicional de la pendiente.</p>
+    <div class="callout">
+      <span class="mark">✎</span>
+      <p>La idea clave: aproximar la recta tangente mediante una sucesión de rectas secantes cuyos puntos de intersección se acercan cada vez más entre sí.</p>
+    </div>
+  </section>
+
+  <!-- 2. DEDUCCIÓN -->
+  <section id="deduccion">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Deducción de la definición de derivada a partir de la recta secante</h2></div>
+    <p>A continuación, se presentan las dos formulaciones estándar para deducir la definición de la derivada a partir del comportamiento límite de una recta secante que se aproxima a una recta tangente.</p>
+
+    <h3 id="form-a">2.1 Formulación en un número fijo a (x → a)</h3>
+    <p>Consideremos una función continua <span class="mathi">\(f(x)\)</span> y un punto fijo <span class="mathi">\(a\)</span> en su dominio. Si tomamos un punto variable <span class="mathi">\(x\)</span> cercano a <span class="mathi">\(a\)</span>, podemos trazar una recta secante que pasa por los puntos <span class="mathi">\((a, f(a))\)</span> y <span class="mathi">\((x, f(x))\)</span>.</p>
+
+    <div class="eq-block">
+      <div class="eq-tag">Pendiente de la secante — Ec. (1)</div>
+      \[ m_{sec} = \frac{f(x) - f(a)}{x - a} \]
+    </div>
+
+    <p>A medida que el valor de <span class="mathi">\(x\)</span> se aproxima a <span class="mathi">\(a\)</span> <span class="mathi">\((x \to a)\)</span>, la recta secante gira y se aproxima a la recta tangente en el punto <span class="mathi">\(a\)</span>.</p>
+
+    <div class="eq-block blue">
+      <div class="eq-tag">Pendiente tangente como límite — Ec. (2)</div>
+      \[ m_{tan} = \lim_{x \to a} m_{sec} = \lim_{x \to a} \frac{f(x) - f(a)}{x - a} \]
+    </div>
+
+    <div class="callout">
+      <span class="mark">∴</span>
+      <p>La derivada de una función <span class="mathi">\(f\)</span> en <span class="mathi">\(x = a\)</span> es la pendiente de la recta tangente en <span class="mathi">\(x = a\)</span>.</p>
+    </div>
+
+    <div class="eq-block">
+      <div class="eq-tag">Definición — Ec. (3)</div>
+      \[ f'(a) = \lim_{x \to a} \frac{f(x) - f(a)}{x - a} \]
+    </div>
+
+    <!-- INTERACTIVE: secant to tangent -->
+    <div class="panel">
+      <div class="panel-head">
+        <h4>De la secante a la tangente</h4>
+        <span class="hint">arrastra x para verlo converger a a</span>
+      </div>
+      <div class="panel-body">
+        <div id="plot-secant" class="plot"></div>
+        <div class="controls">
+          <div class="control">
+            <label>Punto fijo a <span class="val" id="val-a">2.00</span></label>
+            <input type="range" id="slider-a" min="-1" max="4.5" step="0.05" value="2">
+          </div>
+          <div class="control">
+            <label>Punto móvil x <span class="val" id="val-x">4.00</span></label>
+            <input type="range" id="slider-x" min="-1" max="5" step="0.02" value="4">
+          </div>
+        </div>
+        <div class="readout">
+          <div class="cell"><div class="k">f(x) = x²</div><div class="v" id="ro-fx">—</div></div>
+          <div class="cell"><div class="k">m_sec = [f(x)−f(a)]/(x−a)</div><div class="v" id="ro-msec">—</div></div>
+          <div class="cell hi"><div class="k">límite: f'(a) = 2a</div><div class="v" id="ro-lim">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 id="form-h">2.2 Formulación general o como función de x usando incremento h</h3>
+    <p>Alternativamente, podemos definir la derivada para cualquier punto general <span class="mathi">\(x\)</span> introduciendo un incremento <span class="mathi">\(h\)</span>, tal que el segundo punto se sitúe en <span class="mathi">\(x+h\)</span> (donde <span class="mathi">\(h>0\)</span> o <span class="mathi">\(h<0\)</span>).</p>
+
+    <div class="eq-block">
+      <div class="eq-tag">Pendiente de la secante — Ec. (4)</div>
+      \[ m_{sec} = \frac{f(x+h) - f(x)}{h} \]
+    </div>
+
+    <p>Al hacer que el incremento <span class="mathi">\(h\)</span> tienda a cero <span class="mathi">\((h \to 0)\)</span>, el punto <span class="mathi">\(x+h\)</span> colapsa sobre <span class="mathi">\(x\)</span>, y obtenemos la derivada como una función general <span class="mathi">\(f'(x)\)</span>:</p>
+
+    <div class="eq-block blue">
+      <div class="eq-tag">Derivada como función — Ec. (5)</div>
+      \[ f'(x) = m_{tan} = \lim_{h \to 0} m_{sec} = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h} \]
+    </div>
+
+    <!-- INTERACTIVE: h -> 0 -->
+    <div class="panel">
+      <div class="panel-head">
+        <h4>El incremento h tendiendo a cero</h4>
+        <span class="hint">reduce h y observa la secante colapsar sobre x</span>
+      </div>
+      <div class="panel-body">
+        <div id="plot-h" class="plot"></div>
+        <div class="controls">
+          <div class="control">
+            <label>Posición x <span class="val" id="val-hx">2.00</span></label>
+            <input type="range" id="slider-hx" min="-1" max="4" step="0.05" value="2">
+          </div>
+          <div class="control">
+            <label>Incremento h <span class="val" id="val-h">1.500</span></label>
+            <input type="range" id="slider-h" min="0.02" max="2.5" step="0.02" value="1.5">
+          </div>
+        </div>
+        <div class="readout">
+          <div class="cell"><div class="k">f(x+h) − f(x)</div><div class="v" id="ro-diff">—</div></div>
+          <div class="cell"><div class="k">m_sec = Δf / h</div><div class="v" id="ro-msech">—</div></div>
+          <div class="cell hi"><div class="k">h → 0 : f'(x) = 2x</div><div class="v" id="ro-limh">—</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. APLICACIONES -->
+  <section id="aplicaciones">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Aplicaciones de la derivada</h2></div>
+    <p class="lead">A partir del comportamiento de la primera y segunda derivada, podemos analizar geométricamente las características principales de una curva.</p>
+
+    <h3 id="crecimiento">3.1 Crecimiento y decrecimiento</h3>
+    <div class="case-grid">
+      <div class="case up">
+        <h4>f'(x) &gt; 0 en I</h4>
+        <p>⟹ f es <strong>creciente</strong>. La pendiente de la recta tangente es positiva.</p>
+      </div>
+      <div class="case down">
+        <h4>f'(x) &lt; 0</h4>
+        <p>⟹ f es <strong>decreciente</strong>. La pendiente de la recta tangente es negativa.</p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE: sign of derivative along a curve -->
+    <div class="panel">
+      <div class="panel-head">
+        <h4>Signo de f'(x) a lo largo de la curva</h4>
+        <span class="hint">desliza el punto sobre f(x) = x³ − 3x</span>
+      </div>
+      <div class="panel-body">
+        <div id="plot-sign" class="plot"></div>
+        <div class="controls">
+          <div class="control">
+            <label>Posición x <span class="val" id="val-signx">0.00</span></label>
+            <input type="range" id="slider-signx" min="-2.2" max="2.2" step="0.02" value="0">
+          </div>
+        </div>
+        <div class="readout">
+          <div class="cell"><div class="k">f'(x) = 3x² − 3</div><div class="v" id="ro-signfp">—</div></div>
+          <div class="cell hi" id="ro-signcell"><div class="k">comportamiento</div><div class="v" id="ro-signtxt">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 id="criticos">3.2 Números críticos y extremos</h3>
+    <div class="eq-block">
+      \[ f'(x^*) = 0 \implies x^* \text{ puede ser un máximo, mínimo o un punto de inflexión.} \]
+    </div>
+    <p>A estos valores <span class="mathi">\(x^*\)</span> se les denomina <strong>números críticos</strong>.</p>
+
+    <h3 id="segunda">3.3 Criterio de la segunda derivada</h3>
+    <p>Sea <span class="mathi">\(x^*\)</span> un número crítico <span class="mathi">\((f'(x^*)=0)\)</span>, entonces:</p>
+    <div class="case-grid">
+      <div class="case up">
+        <h4>f''(x*) &gt; 0</h4>
+        <p><strong>Mínimo</strong> — cóncava hacia arriba.</p>
+      </div>
+      <div class="case down">
+        <h4>f''(x*) &lt; 0</h4>
+        <p><strong>Máximo</strong> — cóncava hacia abajo.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <span class="mark">!</span>
+      <p>Si <span class="mathi">\(f''(x^*) = 0\)</span>, el criterio no es concluyente — no se puede concluir nada.</p>
+    </div>
+
+    <h3 id="inflexion">3.4 Puntos de Inflexión o Silla</h3>
+    <p>Un punto de inflexión ocurre donde la función cambia su concavidad. En algunos casos, un número crítico puede no ser ni máximo ni mínimo, sino un punto de inflexión con tangente horizontal (punto silla).</p>
+    <div class="eq-block coral">
+      \[ f'(x^*) = 0 \ \text{ y } \ f''(x^*) = 0 \]
+    </div>
+  </section>
+
+  <!-- 4. EJERCICIO -->
+  <section id="ejercicio">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Ejercicio de optimización de la pizarra</h2></div>
+    <p class="lead">A continuación se transcribe de forma exacta el ejercicio de optimización desarrollado en la pizarra.</p>
+
+    <div class="eq-block">
+      <div class="eq-tag">Enunciado — Ec. (7)</div>
+      \[ B(x) = 30x^2 - x^3, \quad x \in [0, 30] \]
+    </div>
+    <p>Determinar el valor máximo o mínimo de <span class="mathi">\(B\)</span> en <span class="mathi">\([0,30]\)</span>.</p>
+
+    <h3>Resolución</h3>
+    <ol class="steps">
+      <li data-n="1"><strong>Cálculo de números críticos</strong> <span class="mathi">\((B'(x)=0)\)</span>:
+        \[ 60x - 3x^2 = 0 \ \ \Rightarrow \ \ 3x(20-x) = 0 \ \ \Rightarrow \ \ x=0 \ \checkmark \quad x=20 \ \checkmark \]
+      </li>
+      <li data-n="2"><strong>Criterio de la segunda derivada</strong> — Ec. (9):
+        \[ B''(x) = 60 - 6x \]
+        Para <span class="mathi">\(x=0\)</span>: <span class="mathi">\(B''(0) = 60 > 0\)</span> <span class="result-tag min">mínimo</span><br>
+        Para <span class="mathi">\(x=20\)</span>: <span class="mathi">\(B''(20) = 60 - 120 = -60 < 0\)</span> <span class="result-tag max">máximo</span>
+      </li>
+    </ol>
+
+    <!-- INTERACTIVE: optimization graph -->
+    <div class="panel">
+      <div class="panel-head">
+        <h4>B(x) = 30x² − x³ en [0, 30]</h4>
+        <span class="hint">mueve el punto y observa B'(x) y la tangente</span>
+      </div>
+      <div class="panel-body">
+        <div id="plot-opt" class="plot"></div>
+        <div class="controls">
+          <div class="control">
+            <label>x <span class="val" id="val-optx">10.0</span></label>
+            <input type="range" id="slider-optx" min="0" max="30" step="0.1" value="10">
+          </div>
+        </div>
+        <div class="readout">
+          <div class="cell"><div class="k">B(x)</div><div class="v" id="ro-bx">—</div></div>
+          <div class="cell"><div class="k">B'(x) = 60x − 3x²</div><div class="v" id="ro-bpx">—</div></div>
+          <div class="cell"><div class="k">B''(x) = 60 − 6x</div><div class="v" id="ro-bppx">—</div></div>
+          <div class="cell hi"><div class="k">clasificación</div><div class="v" id="ro-optclass">—</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Cursillo IV · SEDPEM — Notas fieles a la pizarra · KaTeX + Plotly</footer>
+</div>
+
+<script>
+/* ---------- KaTeX auto-render ---------- */
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "\\[", right: "\\]", display: true},
+      {left: "\\(", right: "\\)", display: false}
+    ],
+    throwOnError: false
+  });
+});
+
+/* ---------- Shared chalkboard plot theme ---------- */
+const CHALK = "#f2ede1";
+const YELLOW = "#e8c15c";
+const BLUE = "#8fb8c9";
+const CORAL = "#d98a6b";
+const GRID = "rgba(242,237,225,0.10)";
+
+const baseLayout = {
+  paper_bgcolor: "rgba(0,0,0,0)",
+  plot_bgcolor: "rgba(0,0,0,0)",
+  font: { family: "JetBrains Mono, monospace", color: CHALK, size: 12 },
+  margin: { l: 46, r: 20, t: 20, b: 40 },
+  xaxis: { gridcolor: GRID, zerolinecolor: "rgba(242,237,225,0.28)", zerolinewidth: 1 },
+  yaxis: { gridcolor: GRID, zerolinecolor: "rgba(242,237,225,0.28)", zerolinewidth: 1 },
+  showlegend: false,
+  hovermode: "closest"
+};
+const cfg = { displayModeBar: false, responsive: true };
+
+function linspace(a,b,n){ const arr=[]; const step=(b-a)/(n-1); for(let i=0;i<n;i++) arr.push(a+step*i); return arr; }
+
+/* =========================================================
+   PANEL A — Secante en punto fijo a
+   ========================================================= */
+(function(){
+  const f = x => x*x;
+  const xs = linspace(-1.5, 5.5, 200);
+  const ys = xs.map(f);
+
+  const el = document.getElementById("plot-secant");
+  const sliderA = document.getElementById("slider-a");
+  const sliderX = document.getElementById("slider-x");
+
+  function build(a, x){
+    const fa = f(a), fx = f(x);
+    const msec = x===a ? NaN : (fx-fa)/(x-a);
+    const tanSlope = 2*a;
+
+    const secLine = { x:[-1.5,5.5], y:[-1.5,5.5].map((_,i)=>0), type:"scatter", mode:"lines" };
+    const secX = [-1.5, 5.5];
+    const secY = secX.map(px => x===a ? fa : fa + msec*(px-a));
+
+    const traces = [
+      { x: xs, y: ys, mode:"lines", line:{color:CHALK, width:2.5}, name:"f(x)=x²", hoverinfo:"skip" },
+      { x: secX, y: secY, mode:"lines", line:{color:YELLOW, width:2, dash: x===a ? "dot":"solid"}, name:"secante", hoverinfo:"skip" },
+      { x:[a], y:[fa], mode:"markers", marker:{color:BLUE, size:10, line:{color:CHALK,width:1}}, name:"a", hoverinfo:"skip" },
+      { x:[x], y:[fx], mode:"markers", marker:{color:CORAL, size:10, line:{color:CHALK,width:1}}, name:"x", hoverinfo:"skip" }
+    ];
+    const layout = Object.assign({}, baseLayout, {
+      xaxis: Object.assign({}, baseLayout.xaxis, {range:[-1.5,5.5], title:"x"}),
+      yaxis: Object.assign({}, baseLayout.yaxis, {range:[-1,26], title:"f(x)"})
+    });
+    Plotly.react(el, traces, layout, cfg);
+
+    document.getElementById("val-a").textContent = a.toFixed(2);
+    document.getElementById("val-x").textContent = x.toFixed(2);
+    document.getElementById("ro-fx").textContent = fx.toFixed(3);
+    document.getElementById("ro-msec").textContent = x===a ? "indeterminado" : msec.toFixed(4);
+    document.getElementById("ro-lim").textContent = tanSlope.toFixed(2);
+  }
+
+  function update(){ build(parseFloat(sliderA.value), parseFloat(sliderX.value)); }
+  sliderA.addEventListener("input", update);
+  sliderX.addEventListener("input", update);
+  update();
+})();
+
+/* =========================================================
+   PANEL B — Incremento h → 0
+   ========================================================= */
+(function(){
+  const f = x => x*x;
+  const xs = linspace(-1.5, 5, 200);
+  const ys = xs.map(f);
+
+  const el = document.getElementById("plot-h");
+  const sliderX = document.getElementById("slider-hx");
+  const sliderH = document.getElementById("slider-h");
+
+  function build(x, h){
+    const fx = f(x), fxh = f(x+h);
+    const msec = (fxh-fx)/h;
+    const tanSlope = 2*x;
+
+    const secX = [-1.5, 5];
+    const secY = secX.map(px => fx + msec*(px-x));
+
+    const traces = [
+      { x: xs, y: ys, mode:"lines", line:{color:CHALK, width:2.5}, hoverinfo:"skip" },
+      { x: secX, y: secY, mode:"lines", line:{color:BLUE, width:2}, hoverinfo:"skip" },
+      { x:[x], y:[fx], mode:"markers", marker:{color:YELLOW, size:10, line:{color:CHALK,width:1}}, hoverinfo:"skip" },
+      { x:[x+h], y:[fxh], mode:"markers", marker:{color:CORAL, size:10, line:{color:CHALK,width:1}}, hoverinfo:"skip" }
+    ];
+    const layout = Object.assign({}, baseLayout, {
+      xaxis: Object.assign({}, baseLayout.xaxis, {range:[-1.5,5], title:"x"}),
+      yaxis: Object.assign({}, baseLayout.yaxis, {range:[-1,22], title:"f(x)"})
+    });
+    Plotly.react(el, traces, layout, cfg);
+
+    document.getElementById("val-hx").textContent = x.toFixed(2);
+    document.getElementById("val-h").textContent = h.toFixed(3);
+    document.getElementById("ro-diff").textContent = (fxh-fx).toFixed(4);
+    document.getElementById("ro-msech").textContent = msec.toFixed(4);
+    document.getElementById("ro-limh").textContent = tanSlope.toFixed(2);
+  }
+
+  function update(){ build(parseFloat(sliderX.value), parseFloat(sliderH.value)); }
+  sliderX.addEventListener("input", update);
+  sliderH.addEventListener("input", update);
+  update();
+})();
+
+/* =========================================================
+   PANEL C — Signo de f'(x): crecimiento / decrecimiento
+   ========================================================= */
+(function(){
+  const f = x => x*x*x - 3*x;
+  const fp = x => 3*x*x - 3;
+  const xs = linspace(-2.2, 2.2, 220);
+  const ys = xs.map(f);
+
+  const el = document.getElementById("plot-sign");
+  const slider = document.getElementById("slider-signx");
+
+  function build(x){
+    const y = f(x);
+    const slope = fp(x);
+    const color = slope > 0.01 ? YELLOW : (slope < -0.01 ? CORAL : BLUE);
+    const dx = 0.9;
+    const tanX = [x-dx, x+dx];
+    const tanY = tanX.map(px => y + slope*(px-x));
+
+    const traces = [
+      { x: xs, y: ys, mode:"lines", line:{color:CHALK, width:2.5}, hoverinfo:"skip" },
+      { x: tanX, y: tanY, mode:"lines", line:{color:color, width:3}, hoverinfo:"skip" },
+      { x:[x], y:[y], mode:"markers", marker:{color:color, size:11, line:{color:CHALK,width:1}}, hoverinfo:"skip" }
+    ];
+    const layout = Object.assign({}, baseLayout, {
+      xaxis: Object.assign({}, baseLayout.xaxis, {range:[-2.4,2.4], title:"x"}),
+      yaxis: Object.assign({}, baseLayout.yaxis, {range:[-4,4], title:"f(x)=x³−3x"})
+    });
+    Plotly.react(el, traces, layout, cfg);
+
+    document.getElementById("val-signx").textContent = x.toFixed(2);
+    document.getElementById("ro-signfp").textContent = slope.toFixed(3);
+    const txt = slope > 0.01 ? "creciente ↗" : (slope < -0.01 ? "decreciente ↘" : "número crítico");
+    document.getElementById("ro-signtxt").textContent = txt;
+    const cell = document.getElementById("ro-signcell");
+    cell.querySelector(".v").style.color = color;
+  }
+
+  slider.addEventListener("input", ()=>build(parseFloat(slider.value)));
+  build(parseFloat(slider.value));
+})();
+
+/* =========================================================
+   PANEL D — Ejercicio B(x) = 30x² − x³
+   ========================================================= */
+(function(){
+  const B  = x => 30*x*x - x*x*x;
+  const Bp = x => 60*x - 3*x*x;
+  const Bpp= x => 60 - 6*x;
+  const xs = linspace(0, 30, 300);
+  const ys = xs.map(B);
+
+  const el = document.getElementById("plot-opt");
+  const slider = document.getElementById("slider-optx");
+
+  function build(x){
+    const y = B(x);
+    const slope = Bp(x);
+    const dx = 3.2;
+    const tanX = [Math.max(0,x-dx), Math.min(30,x+dx)];
+    const tanY = tanX.map(px => y + slope*(px-x));
+
+    const traces = [
+      { x: xs, y: ys, mode:"lines", line:{color:CHALK, width:2.5}, hoverinfo:"skip" },
+      { x: tanX, y: tanY, mode:"lines", line:{color:YELLOW, width:3}, hoverinfo:"skip" },
+      { x:[0,20], y:[B(0),B(20)], mode:"markers",
+        marker:{color:[BLUE,CORAL], size:11, line:{color:CHALK,width:1}}, hoverinfo:"skip" },
+      { x:[x], y:[y], mode:"markers", marker:{color:YELLOW, size:11, symbol:"diamond", line:{color:CHALK,width:1}}, hoverinfo:"skip" }
+    ];
+    const layout = Object.assign({}, baseLayout, {
+      xaxis: Object.assign({}, baseLayout.xaxis, {range:[0,30], title:"x"}),
+      yaxis: Object.assign({}, baseLayout.yaxis, {range:[-500,4500], title:"B(x)"})
+    });
+    Plotly.react(el, traces, layout, cfg);
+
+    document.getElementById("val-optx").textContent = x.toFixed(1);
+    document.getElementById("ro-bx").textContent = y.toFixed(2);
+    document.getElementById("ro-bpx").textContent = slope.toFixed(2);
+    document.getElementById("ro-bppx").textContent = Bpp(x).toFixed(2);
+
+    let cls = "—";
+    if (Math.abs(x-0) < 0.15) cls = "mínimo (B''>0)";
+    else if (Math.abs(x-20) < 0.15) cls = "máximo (B''<0)";
+    else cls = slope > 0 ? "creciente" : "decreciente";
+    document.getElementById("ro-optclass").textContent = cls;
+  }
+
+  slider.addEventListener("input", ()=>build(parseFloat(slider.value)));
+  build(parseFloat(slider.value));
+})();
+</script>
+</body>
+</html>
